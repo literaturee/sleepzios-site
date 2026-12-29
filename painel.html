@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0, minimum-scale=0.5">
+  <title>AIMBOT · Painel</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000000; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Segoe UI', 'Inter', system-ui, sans-serif; padding: 20px; margin: 0; position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; }
+    .panel-wrapper { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .panel-wrapper::before { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 520px; height: 500px; background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.10) 0%, rgba(200, 200, 200, 0.06) 25%, rgba(140, 140, 140, 0.03) 50%, rgba(90, 90, 90, 0.015) 75%, transparent 100%); border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(20px); }
+    .panel-wrapper::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 420px; height: 400px; background: radial-gradient(ellipse at center, rgba(180, 180, 180, 0.08) 0%, rgba(120, 120, 120, 0.04) 30%, rgba(70, 70, 70, 0.02) 60%, transparent 100%); border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(15px); }
+    .panel { width: 360px; height: 355px; background: #0d0d0d; border-radius: 14px; border: 2px solid rgba(180, 180, 180, 0.45); box-shadow: 0 0 30px rgba(255, 255, 255, 0.08), 0 0 60px rgba(200, 200, 200, 0.05), 0 0 80px rgba(140, 140, 140, 0.03), inset 0 0 25px rgba(255, 255, 255, 0.02), 0 15px 30px rgba(0, 0, 0, 0.9); display: flex; flex-direction: column; overflow: hidden; position: relative; z-index: 1; pointer-events: auto; }
+    .top-bar { width: 100%; height: 45px; background: #0d0d0d; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; border-bottom: 1px solid rgba(180, 180, 180, 0.15); box-shadow: 0 2px 20px rgba(255, 255, 255, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -2px 0 rgba(0, 0, 0, 0.5); position: relative; padding: 4px 0; gap: 2px; }
+    .top-bar-text-top { color: #ffffff; font-family: 'Segoe UI', 'Inter', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 4px; text-shadow: 0 0 20px rgba(255, 255, 255, 0.15), 0 0 40px rgba(200, 200, 200, 0.06), 0 2px 4px rgba(0, 0, 0, 0.8); position: relative; z-index: 2; line-height: 1.2; }
+    .top-bar-text-bottom { color: #ffffff; font-family: 'Segoe UI', 'Inter', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 4px; text-shadow: 0 0 20px rgba(255, 255, 255, 0.15), 0 0 40px rgba(200, 200, 200, 0.06), 0 2px 4px rgba(0, 0, 0, 0.8); position: relative; z-index: 2; line-height: 1.2; }
+    .panel-body { display: flex; flex-direction: row; flex: 1; min-height: 0; }
+    .tab-sidebar { width: 75px; background: #111111; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px 0; gap: 10px; border-right: 1px solid rgba(180, 180, 180, 0.18); box-shadow: inset -2px 0 12px rgba(0, 0, 0, 0.7); flex-shrink: 0; }
+    .tab-btn { width: 50px; height: 50px; background: #181818; border: 1.5px solid rgba(180, 180, 180, 0.18); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: rgba(210, 210, 210, 0.5); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); line-height: 1; }
+    .tab-btn:hover { border-color: rgba(220, 220, 220, 0.4); color: rgba(240, 240, 240, 0.75); transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.6); background: #1f1f1f; }
+    .tab-btn.active { background: #202020; border-color: rgba(240, 240, 240, 0.65); color: #ffffff; box-shadow: 0 0 20px rgba(255, 255, 255, 0.15), 0 3px 10px rgba(0, 0, 0, 0.6); text-shadow: 0 0 8px rgba(255, 255, 255, 0.12); }
+    .tab-btn:first-child img { transform: scale(1.3); }
+    .content-area { flex: 1; padding: 10px 10px 8px 10px; display: flex; flex-direction: column; justify-content: flex-start; background: #0d0d0d; position: relative; gap: 5px; min-height: 0; }
+    .tab-content { display: none; flex-direction: column; gap: 5px; opacity: 0; transition: opacity 0.25s ease; flex: 1; height: 100%; min-height: 0; }
+    .tab-content.active { display: flex; opacity: 1; }
+    .functions-container { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .function-label { display: flex; flex-direction: column; color: rgba(230, 230, 230, 0.85); font-weight: 500; font-size: 0.9rem; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); background: rgba(20, 20, 20, 0.6); padding: 8px 14px; border-radius: 12px; box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.04), 0 4px 8px rgba(0, 0, 0, 0.5); transition: background 0.2s; border: 1px solid rgba(180, 180, 180, 0.10); min-height: 42px; width: 100%; gap: 2px; }
+    .function-label:hover { background: rgba(32, 32, 32, 0.65); border-color: rgba(220, 220, 220, 0.18); }
+    .function-label.loading { background: rgba(35, 35, 35, 0.7); border-color: rgba(240, 240, 240, 0.3); }
+    .function-label .label-row { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 2px; }
+    .function-label .func-desc { font-size: 0.6rem; color: rgba(180, 180, 180, 0.5); font-weight: 400; letter-spacing: 0.3px; text-shadow: none; padding-left: 2px; text-transform: none; }
+    .function-label .func-name { font-size: 0.9rem; font-weight: 600; color: rgba(240, 240, 240, 0.95); text-transform: none; letter-spacing: 0.3px; }
+    .bypass-label { display: flex; align-items: center; justify-content: space-between; color: rgba(230, 230, 230, 0.85); font-weight: 500; font-size: 0.85rem; letter-spacing: 0.4px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); background: rgba(20, 20, 20, 0.6); padding: 14px 14px 18px 14px; border-radius: 12px; box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.04), 0 4px 8px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 255, 255, 0.06), 0 0 50px rgba(200, 200, 200, 0.03), 0 0 80px rgba(140, 140, 140, 0.02); transition: all 0.2s; border: 1px solid rgba(180, 180, 180, 0.14); min-height: 52px; width: 100%; gap: 6px; position: relative; overflow: hidden; }
+    .bypass-label:hover { background: rgba(32, 32, 32, 0.7); border-color: rgba(220, 220, 220, 0.25); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.04), 0 4px 8px rgba(0, 0, 0, 0.5), 0 0 35px rgba(255, 255, 255, 0.10), 0 0 60px rgba(200, 200, 200, 0.05), 0 0 100px rgba(140, 140, 140, 0.03); }
+    .bypass-label .func-name { font-size: 0.85rem; color: rgba(230, 230, 230, 0.85); text-transform: none; }
+    .bypass-label.active .func-name { color: rgba(255, 255, 255, 1); }
+    .bypass-label.active { border-color: rgba(240, 240, 240, 0.7); box-shadow: 0 0 30px rgba(255, 255, 255, 0.12), 0 0 60px rgba(220, 220, 220, 0.06), 0 0 90px rgba(160, 160, 160, 0.03), inset 0 0 30px rgba(255, 255, 255, 0.03); animation: bypassPulseSoft 1s ease-out; }
+    @keyframes bypassPulseSoft { 0% { box-shadow: 0 0 0px rgba(255, 255, 255, 0); border-color: rgba(200, 200, 200, 0.4); } 20% { box-shadow: 0 0 40px rgba(255, 255, 255, 0.18), 0 0 80px rgba(220, 220, 220, 0.06); border-color: rgba(255, 255, 255, 0.8); transform: scale(1.01); } 50% { box-shadow: 0 0 25px rgba(255, 255, 255, 0.10), 0 0 50px rgba(220, 220, 220, 0.04); border-color: rgba(240, 240, 240, 0.6); transform: scale(1); } 100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.08), 0 0 40px rgba(200, 200, 200, 0.03); border-color: rgba(220, 220, 220, 0.5); transform: scale(1); } }
+    .bypass-label.loading { background: rgba(35, 35, 35, 0.7); border-color: rgba(240, 240, 240, 0.3); }
+    .bypass-loading-bar-container { width: 100%; height: 2px; background: rgba(30, 30, 30, 0.7); border-radius: 2px; overflow: hidden; display: none; position: absolute; bottom: 0; left: 0; right: 0; }
+    .bypass-loading-bar-container.active { display: block; }
+    .bypass-loading-bar { height: 100%; background: linear-gradient(90deg, #666666, #cccccc, #666666); border-radius: 2px; width: 0%; transition: width 0.1s linear; box-shadow: 0 0 10px rgba(255, 255, 255, 0.15); }
+    .bypass-status { font-size: 0.75rem; color: rgba(180, 180, 180, 0.4); font-weight: 600; letter-spacing: 0.3px; position: relative; z-index: 1; transition: all 0.3s ease; }
+    .bypass-status.active { color: #ffffff; text-shadow: 0 0 15px rgba(255, 255, 255, 0.25); animation: statusPopSoft 0.4s ease-out; }
+    @keyframes statusPopSoft { 0% { transform: scale(0.7); opacity: 0.3; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .bypass-status.loading { color: rgba(220, 220, 220, 0.7); animation: blink 0.8s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .slider-label-custom { display: flex; flex-direction: column; justify-content: center; color: rgba(230, 230, 230, 0.85); font-weight: 500; font-size: 0.85rem; letter-spacing: 0.4px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); background: rgba(20, 20, 20, 0.6); padding: 14px 14px 18px 14px; border-radius: 12px; box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.04), 0 4px 8px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 255, 255, 0.06), 0 0 50px rgba(200, 200, 200, 0.03), 0 0 80px rgba(140, 140, 140, 0.02); transition: all 0.2s; border: 1px solid rgba(180, 180, 180, 0.14); min-height: 52px; width: 100%; gap: 4px; flex-shrink: 0; }
+    .slider-label-custom:hover { background: rgba(32, 32, 32, 0.7); border-color: rgba(220, 220, 220, 0.25); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.04), 0 4px 8px rgba(0, 0, 0, 0.5), 0 0 35px rgba(255, 255, 255, 0.10), 0 0 60px rgba(200, 200, 200, 0.05), 0 0 100px rgba(140, 140, 140, 0.03); }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; }
+    .slider-header .func-name { font-size: 0.8rem; text-transform: none; }
+    .slider-value-custom { color: #ffffff; font-size: 0.75rem; font-weight: 700; text-shadow: 0 0 10px rgba(255, 255, 255, 0.12); }
+    .checkbox-gota { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 26px; flex-shrink: 0; }
+    .checkbox-gota input[type="checkbox"] { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 5; margin: 0; }
+    .checkbox-gota input[type="checkbox"]:disabled { cursor: not-allowed; }
+    .gota-track { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(25, 25, 25, 0.85); border-radius: 30px; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(255, 255, 255, 0.05); transition: background 0.3s ease; border: 1px solid rgba(180, 180, 180, 0.18); }
+    .gota-thumb { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; background: radial-gradient(circle at 40% 35%, #ffffff, #dcdcdc); border-radius: 50%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 255, 255, 0.12); transition: all 0.28s cubic-bezier(0.34, 1.2, 0.64, 1); z-index: 2; display: flex; align-items: center; justify-content: center; }
+    .gota-thumb::after { content: ""; position: absolute; width: 8px; height: 8px; background: rgba(255, 255, 255, 0.7); border-radius: 50%; top: 3px; left: 4px; opacity: 0.6; filter: blur(1px); transition: all 0.25s; }
+    .checkbox-gota input:checked ~ .gota-track { background: rgba(60, 60, 60, 0.9); box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.20), 0 0 20px rgba(200, 200, 200, 0.18); border-color: rgba(230, 230, 230, 0.5); }
+    .checkbox-gota input:checked ~ .gota-thumb { left: 22px; background: radial-gradient(circle at 40% 35%, #ffffff, #f0f0f0); box-shadow: 0 0 25px rgba(255, 255, 255, 0.3), 0 4px 12px rgba(0, 0, 0, 0.7); }
+    .checkbox-gota input:active ~ .gota-thumb { transform: scale(0.9); }
+    .gota-splash .gota-thumb { animation: gotaPulse 0.4s ease-out; }
+    @keyframes gotaPulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); } 30% { transform: scale(1.25); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.25); } 70% { transform: scale(0.95); box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); } 100% { transform: scale(1); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 255, 255, 0.12); } }
+    .func-name { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9rem; color: rgba(240, 240, 240, 0.95); letter-spacing: 0.3px; position: relative; z-index: 1; }
+    .slider-track-custom { width: 100%; height: 10px; background: #0d0d0d; border-radius: 4px; position: relative; cursor: pointer; border: 1px solid #000000; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9); margin-top: 2px; }
+    .slider-track-custom input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; background: transparent; position: absolute; top: 0; left: 0; cursor: pointer; z-index: 2; margin: 0; }
+    .slider-track-custom input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; background: radial-gradient(circle at 45% 35%, #ffffff, #e8e8e8); border-radius: 50%; cursor: pointer; box-shadow: 0 0 20px rgba(255, 255, 255, 0.25), 0 0 40px rgba(255, 255, 255, 0.10), 0 2px 8px rgba(0, 0, 0, 0.7); border: 2px solid rgba(255, 255, 255, 0.3); transition: all 0.2s ease; margin-top: -6px; }
+    .slider-track-custom input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(255, 255, 255, 0.35), 0 0 50px rgba(255, 255, 255, 0.15), 0 2px 8px rgba(0, 0, 0, 0.7); }
+    .slider-track-custom input[type="range"]::-webkit-slider-runnable-track { width: 100%; height: 10px; background: transparent; border: none; }
+    .slider-track-custom input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; background: radial-gradient(circle at 45% 35%, #ffffff, #e8e8e8); border-radius: 50%; cursor: pointer; box-shadow: 0 0 20px rgba(255, 255, 255, 0.25), 0 0 40px rgba(255, 255, 255, 0.10), 0 2px 8px rgba(0, 0, 0, 0.7); border: 2px solid rgba(255, 255, 255, 0.3); }
+    .slider-track-custom input[type="range"]::-moz-range-track { width: 100%; height: 10px; background: transparent; border: none; }
+    .log-panel { background: #050505; border: 1px solid rgba(180, 180, 180, 0.18); border-radius: 10px; padding: 8px 12px; min-height: 65px; max-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.6); margin-top: auto; flex-shrink: 0; margin-bottom: 18px; }
+    .log-entry { font-family: 'Courier New', monospace; font-size: 0.65rem; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(200, 200, 200, 0.10); animation: fadeIn 0.3s ease; text-transform: uppercase; font-weight: bold; }
+    .log-entry:last-child { border-bottom: none; }
+    .log-time { color: #b8b8b8; font-family: 'Courier New', monospace; font-size: 0.62rem; white-space: nowrap; text-transform: uppercase; font-weight: bold; opacity: 0.7; }
+    .log-entry.inactive .log-time { color: #666666; }
+    .log-function { color: #ffffff; font-family: 'Courier New', monospace; font-size: 0.65rem; flex: 1; text-transform: uppercase; font-weight: bold; }
+    .log-entry.inactive .log-function { color: #8a8a8a; }
+    .log-check { color: #ffffff; font-family: 'Courier New', monospace; font-size: 0.75rem; font-weight: bold; text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); text-transform: uppercase; }
+    .log-entry.inactive .log-check { color: #cccccc; text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); }
+    .log-empty { color: #555555; font-family: 'Courier New', monospace; font-size: 0.62rem; text-align: center; padding: 8px 0; font-style: italic; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; }
+    .loading-bar-container { width: 100%; height: 3px; background: rgba(30, 30, 30, 0.8); border-radius: 2px; overflow: hidden; display: none; border: 1px solid rgba(180, 180, 180, 0.10); flex-shrink: 0; }
+    .loading-bar-container.active { display: block; }
+    .loading-bar { height: 100%; background: linear-gradient(90deg, #666666, #e0e0e0, #666666); border-radius: 2px; width: 0%; transition: width 0.1s linear; box-shadow: 0 0 15px rgba(255, 255, 255, 0.20); }
+    .loading-text { color: #ffffff; font-family: 'Courier New', monospace; font-size: 0.6rem; text-align: center; text-transform: uppercase; display: none; text-shadow: 0 0 10px rgba(255, 255, 255, 0.15); letter-spacing: 1px; flex-shrink: 0; margin: 0; }
+    .loading-text.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    .footer-note { color: rgba(180, 180, 180, 0.25); font-size: 0.55rem; text-align: right; letter-spacing: 0.5px; text-transform: uppercase; flex-shrink: 0; margin: 0; }
+    .log-panel::-webkit-scrollbar { width: 3px; }
+    .log-panel::-webkit-scrollbar-track { background: #050505; }
+    .log-panel::-webkit-scrollbar-thumb { background: #888888; border-radius: 3px; }
+    .spacer { flex: 1; min-height: 2px; }
+    .bypass-container { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; margin-top: 6px; }
+    .bypass-label .label-content { display: flex; align-items: center; justify-content: space-between; width: 100%; position: relative; z-index: 1; }
+    .injector-container { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+    .inject-btn { width: 100%; padding: 14px; background: #0d0d0d; border: 2px solid rgba(200, 200, 200, 0.5); border-radius: 10px; color: rgba(240, 240, 240, 0.9); font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Segoe UI', 'Inter', sans-serif; text-align: center; position: relative; box-shadow: 0 0 15px rgba(255, 255, 255, 0.04), inset 0 0 20px rgba(255, 255, 255, 0.01); background: radial-gradient(ellipse at center, rgba(200, 200, 200, 0.06) 0%, rgba(200, 200, 200, 0.015) 40%, #0d0d0d 70%); }
+    .inject-btn::before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 10px; background: radial-gradient(ellipse at center, rgba(220, 220, 220, 0.10) 0%, rgba(200, 200, 200, 0.03) 40%, transparent 70%); pointer-events: none; z-index: 0; transition: all 0.3s ease; }
+    .inject-btn:hover { background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.12) 0%, rgba(220, 220, 220, 0.04) 40%, #0d0d0d 70%); border-color: rgba(255, 255, 255, 0.75); box-shadow: 0 0 25px rgba(255, 255, 255, 0.10), 0 0 50px rgba(220, 220, 220, 0.04), inset 0 0 30px rgba(255, 255, 255, 0.02); transform: scale(1.01); }
+    .inject-btn:active { transform: scale(0.97); }
+    .inject-btn .btn-text { position: relative; z-index: 1; }
+    .inject-btn.injecting { border-color: rgba(240, 240, 240, 0.85); box-shadow: 0 0 30px rgba(255, 255, 255, 0.18), 0 0 60px rgba(220, 220, 220, 0.08), inset 0 0 40px rgba(255, 255, 255, 0.03); background: radial-gradient(ellipse at center, rgba(220, 220, 220, 0.15) 0%, rgba(200, 200, 200, 0.05) 40%, #0d0d0d 70%); animation: injectPulseMono 0.8s infinite alternate; color: #e8e8e8; }
+    @keyframes injectPulseMono { 0% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.08), 0 0 30px rgba(220, 220, 220, 0.04); background: radial-gradient(ellipse at center, rgba(220, 220, 220, 0.10) 0%, rgba(200, 200, 200, 0.03) 40%, #0d0d0d 70%); } 100% { box-shadow: 0 0 35px rgba(255, 255, 255, 0.20), 0 0 60px rgba(220, 220, 220, 0.10); background: radial-gradient(ellipse at center, rgba(240, 240, 240, 0.20) 0%, rgba(220, 220, 220, 0.06) 40%, #0d0d0d 70%); } }
+    .inject-btn.success { border-color: rgba(255, 255, 255, 0.85); box-shadow: 0 0 30px rgba(255, 255, 255, 0.22), 0 0 60px rgba(255, 255, 255, 0.10), inset 0 0 35px rgba(255, 255, 255, 0.05); background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.18) 0%, rgba(230, 230, 230, 0.06) 40%, #0d0d0d 70%); color: #ffffff; animation: successPulse 0.6s ease-in-out 2; }
+    @keyframes successPulse { 0%, 100% { box-shadow: 0 0 30px rgba(255, 255, 255, 0.22), 0 0 60px rgba(255, 255, 255, 0.10); } 50% { box-shadow: 0 0 50px rgba(255, 255, 255, 0.35), 0 0 80px rgba(255, 255, 255, 0.18); } }
+    .status-container-injector { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.6rem; color: rgba(220, 220, 220, 0.6); padding: 4px 0; letter-spacing: 0.3px; }
+    .status-container-injector .status-dot { width: 8px; height: 8px; border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 50%; background: transparent; transition: all 0.3s ease; }
+    .status-container-injector .status-dot.injecting { background: #e8e8e8; border-color: #e8e8e8; box-shadow: 0 0 12px rgba(255, 255, 255, 0.4); animation: dotBlinkMono 0.5s infinite alternate; }
+    @keyframes dotBlinkMono { 0% { opacity: 0.5; box-shadow: 0 0 8px rgba(255, 255, 255, 0.2); } 100% { opacity: 1; box-shadow: 0 0 20px rgba(255, 255, 255, 0.5); } }
+    .status-container-injector .status-dot.active { background: #ffffff; border-color: #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.4); }
+    .status-container-injector .status-dot.error { background: #888888; border-color: #888888; box-shadow: 0 0 12px rgba(200, 200, 200, 0.4); }
+    #injection-log { width: 100%; min-height: 85px; max-height: 100px; padding: 8px 10px; background: rgba(5, 5, 5, 0.95); border: 1px solid rgba(180, 180, 180, 0.15); border-radius: 10px; color: #cccccc; font-family: 'Courier New', monospace; font-size: 0.6rem; overflow-y: auto; resize: none; flex: 1; box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8); line-height: 1.7; letter-spacing: 0.2px; }
+    #injection-log::-webkit-scrollbar { width: 3px; }
+    #injection-log::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.5); }
+    #injection-log::-webkit-scrollbar-thumb { background: #888888; border-radius: 3px; }
+    .injector-container .inject-footer { font-size: 0.45rem; color: rgba(180, 180, 180, 0.2); text-align: right; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 2px; }
+    #injection-log.log-green { color: #ffffff; border-color: rgba(255, 255, 255, 0.3); box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.04); }
+
+    /* Ajuste final de proporção e glow neutro */
+    .panel-wrapper::before {
+      width: 570px; height: 530px;
+      background: radial-gradient(ellipse at center,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(230, 230, 230, 0.09) 18%,
+        rgba(190, 190, 190, 0.05) 38%,
+        rgba(140, 140, 140, 0.025) 58%,
+        rgba(90, 90, 90, 0.01) 76%,
+        transparent 100%);
+      filter: blur(27px);
+    }
+    .panel-wrapper::after {
+      width: 470px; height: 440px;
+      background: radial-gradient(ellipse at center,
+        rgba(255, 255, 255, 0.10) 0%,
+        rgba(220, 220, 220, 0.06) 24%,
+        rgba(180, 180, 180, 0.028) 48%,
+        rgba(120, 120, 120, 0.012) 70%,
+        transparent 100%);
+      filter: blur(20px);
+    }
+    .panel {
+      width: min(320px, calc(100vw - 28px));
+      height: min(360px, calc(100vh - 28px));
+      border-radius: 30px;
+      border-color: rgba(220, 220, 220, 0.55);
+      box-shadow:
+        0 0 26px rgba(255, 255, 255, 0.10),
+        0 0 55px rgba(220, 220, 220, 0.05),
+        0 0 95px rgba(160, 160, 160, 0.025),
+        inset 0 0 25px rgba(255, 255, 255, 0.02),
+        0 18px 34px rgba(0, 0, 0, 0.85);
+    }
+    .tab-sidebar { width: 68px; }
+    .tab-btn { width: 50px; height: 50px; }
+    .top-bar::before { left: 58px; }
+    .top-bar::after { left: 58px; }
+    .content-area { padding-left: 10px; padding-right: 10px; }
+
+    .sensitivity-panel {
+      width: min(320px, calc(100vw - 28px));
+      height: min(360px, calc(100vh - 28px));
+      min-height: 0;
+      border-radius: 30px;
+      border-color: rgba(220, 220, 220, 0.55);
+      box-shadow:
+        0 0 26px rgba(255, 255, 255, 0.10),
+        0 0 55px rgba(220, 220, 220, 0.05),
+        0 0 95px rgba(160, 160, 160, 0.025),
+        inset 0 0 25px rgba(255, 255, 255, 0.02);
+    }
+    #sensitivity-view::before {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 570px; height: 530px; border-radius: 50%;
+      background: radial-gradient(ellipse at center,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(230, 230, 230, 0.09) 18%,
+        rgba(190, 190, 190, 0.05) 38%,
+        rgba(140, 140, 140, 0.025) 58%,
+        rgba(90, 90, 90, 0.01) 76%,
+        transparent 100%);
+      filter: blur(27px); pointer-events: none;
+    }
+    #sensitivity-view::after {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 470px; height: 440px; border-radius: 50%;
+      background: radial-gradient(ellipse at center,
+        rgba(255, 255, 255, 0.10) 0%,
+        rgba(220, 220, 220, 0.06) 24%,
+        rgba(180, 180, 180, 0.028) 48%,
+        rgba(120, 120, 120, 0.012) 70%,
+        transparent 100%);
+      filter: blur(20px); pointer-events: none;
+    }
+    .sensitivity-panel { position: relative; z-index: 1; }
+  </style>
+
+  <style id="sensitivity-swipe-style">
+    .panel-wrapper { transition: opacity .28s ease, transform .28s ease; }
+    .panel-wrapper.sensitivity-hidden { opacity: 0; transform: translate(-50%, -50%) translateX(-45px); pointer-events: none; }
+    #sensitivity-view {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #000;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translateX(100%);
+      transition: opacity .28s ease, transform .28s ease, visibility 0s linear .28s;
+      touch-action: pan-y;
+    }
+    #sensitivity-view.active {
+      opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0);
+      transition: opacity .28s ease, transform .28s ease, visibility 0s linear 0s;
+    }
+    .sensitivity-panel {
+      width: min(360px, calc(100vw - 28px));
+      min-height: 355px; box-sizing: border-box;
+      border: 1px solid #e0e0e0; background: #080808;
+      box-shadow: 0 0 22px rgba(255,255,255,.18), inset 0 0 35px rgba(255,255,255,.02);
+      font-family: 'Courier New', monospace; color: #fff;
+      overflow: hidden;
+    }
+    .sensitivity-header {
+      height: 45px; box-sizing: border-box; padding: 7px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex; flex-direction: column; justify-content: center;
+      line-height: 1.05; letter-spacing: 1px;
+    }
+    .sensitivity-header span:first-child { font-size: .55rem; color: #999999; }
+    .sensitivity-header span:last-child { font-size: .82rem; font-weight: 700; color: #fff; }
+    .sensitivity-body { padding: 16px 14px 12px; min-height: 310px; box-sizing: border-box; display:flex; flex-direction:column; }
+    #sensitivity-result { flex: 1; display:flex; flex-direction:column; gap:7px; justify-content:flex-start; }
+    .sensitivity-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 9px 11px; border:1px solid rgba(255, 255, 255, 0.20);
+      background:rgba(255, 255, 255, 0.02); box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.02);
+    }
+    .sensitivity-name { font-size:.65rem; color:#aaaaaa; letter-spacing:.7px; }
+    .sensitivity-value { font-size:.9rem; font-weight:700; color:#ffffff; }
+    .sensitivity-generate {
+      width:100%; margin-top:12px; padding:11px 8px; border:1px solid #e0e0e0;
+      background:#0a0a0a; color:#e0e0e0; font-family:'Courier New',monospace;
+      font-size:.7rem; font-weight:700; letter-spacing:1px; cursor:pointer;
+      box-shadow:0 0 10px rgba(255, 255, 255, 0.08);
+    }
+    .sensitivity-generate:active { transform:scale(.985); background:#1a1a1a; }
+    .sensitivity-hint { margin-top:8px; text-align:center; color:rgba(255,255,255,.28); font-size:.45rem; letter-spacing:.5px; }
+  </style>
+
+  <style id="reference-panel-blue-style">
+    .panel-wrapper { width: 100vw; height: 100vh; transition: opacity .28s ease, transform .28s ease; }
+    .panel-wrapper::before {
+      width: 390px; height: 335px;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,.12) 0%, rgba(220,220,220,.07) 28%, rgba(170,170,170,.04) 52%, rgba(120,120,120,.02) 70%, transparent 100%);
+      filter: blur(24px);
+    }
+    .panel-wrapper::after {
+      width: 315px; height: 270px;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,.10) 0%, rgba(210,210,210,.05) 40%, transparent 72%);
+      filter: blur(18px);
+    }
+    .panel {
+      width: 360px; height: 310px;
+      max-width: calc(100vw - 18px);
+      max-height: calc(100vh - 36px);
+      border-radius: 30px;
+      border: 1px solid rgba(230,230,230,.38);
+      background: #090909;
+      box-shadow: 0 0 24px rgba(255,255,255,.10), 0 0 58px rgba(220,220,220,.05), 0 0 95px rgba(170,170,170,.03), inset 0 0 25px rgba(255,255,255,.02), 0 18px 34px rgba(0,0,0,.85);
+    }
+    .top-bar {
+      position: absolute; top: 0; left: 74px; right: 0; width: auto; height: 70px;
+      z-index: 5; background: linear-gradient(180deg, rgba(16,16,16,.98), rgba(9,9,9,.98));
+      border-bottom: 1px solid rgba(220,220,220,.12);
+      box-shadow: 0 2px 20px rgba(255,255,255,.03), inset 0 1px 0 rgba(255,255,255,.045);
+      flex-direction: column; align-items: flex-start; justify-content: center;
+      padding: 7px 58px 7px 64px; gap: 1px;
+    }
+    .top-bar::before {
+      content: 'AIMBOT'; position: absolute; left: 64px; top: 13px;
+      color: rgba(245,245,245,.90); font-size: 15px; font-weight: 800; letter-spacing: 1.2px;
+      text-shadow: 0 0 12px rgba(255,255,255,.10);
+    }
+    .top-bar::after {
+      content: 'Configurações de mira e precisão'; position: absolute; left: 64px; top: 34px;
+      color: rgba(200,200,200,.55); font-size: 7px; font-weight: 400; letter-spacing: .25px;
+    }
+    .top-bar-text-top, .top-bar-text-bottom {
+      position: absolute; right: 15px; z-index: 2;
+      color: rgba(240,240,240,.78); font-size: 7px; font-weight: 800; letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(255,255,255,.15); line-height: 1;
+    }
+    .top-bar-text-top { top: 18px; }
+    .top-bar-text-bottom { top: 28px; }
+    .panel-body { height: 100%; flex: 1; min-height: 0; }
+    .tab-sidebar {
+      width: 74px; height: 100%; padding: 19px 0 14px; gap: 9px;
+      background: linear-gradient(180deg, #121212, #090909);
+      border-right: 1px solid rgba(220,220,220,.13);
+      box-shadow: inset -2px 0 12px rgba(0,0,0,.7);
+    }
+    .tab-btn {
+      width: 50px; height: 50px; border-radius: 16px;
+      background: #141414; border-color: rgba(220,220,220,.16);
+      color: rgba(230,230,230,.48);
+    }
+    .tab-btn:hover { background: #1f1f1f; border-color: rgba(255,255,255,.34); color: rgba(245,245,245,.78); }
+    .tab-btn.active {
+      background: linear-gradient(145deg, rgba(70,70,70,.95), rgba(20,20,20,.98));
+      border-color: rgba(255,255,255,.55);
+      box-shadow: 0 0 18px rgba(255,255,255,.12), 0 3px 10px rgba(0,0,0,.6), inset 0 0 12px rgba(255,255,255,.04);
+      text-shadow: 0 0 8px rgba(255,255,255,.18);
+    }
+    .content-area {
+      padding: 80px 10px 9px 12px;
+      background: #090909; gap: 5px;
+    }
+    .function-label, .bypass-label, .slider-label-custom {
+      border-color: rgba(220,220,220,.14);
+      background: rgba(22,22,22,.58);
+      box-shadow: inset 0 1px 3px rgba(255,255,255,.03), 0 4px 8px rgba(0,0,0,.5);
+    }
+    .function-label:hover, .bypass-label:hover, .slider-label-custom:hover {
+      background: rgba(35,35,35,.65); border-color: rgba(255,255,255,.25);
+    }
+    .function-label .func-name, .bypass-label .func-name { color: rgba(245,245,245,.92); }
+    .function-label .func-desc { color: rgba(200,200,200,.5); }
+    .bypass-label.active {
+      border-color: rgba(255,255,255,.65);
+      box-shadow: 0 0 25px rgba(255,255,255,.15), 0 0 55px rgba(220,220,220,.05), inset 0 0 28px rgba(255,255,255,.02);
+    }
+    .bypass-loading-bar { background: linear-gradient(90deg, #666666, #e0e0e0, #666666); box-shadow: 0 0 10px rgba(255,255,255,.18); }
+    .checkbox-gota .gota-track { border-color: rgba(220,220,220,.35) !important; }
+    .checkbox-gota .gota-input:checked + .gota-track { background: rgba(255,255,255,.20) !important; border-color: rgba(255,255,255,.75) !important; }
+    .checkbox-gota .gota-input:checked ~ .gota-thumb { background: #ffffff !important; box-shadow: 0 0 10px rgba(255,255,255,.4) !important; }
+
+    #sensitivity-view { background: #000; }
+    .sensitivity-panel {
+      width: 360px; min-height: 310px; height: 310px; max-width: calc(100vw - 18px);
+      border-radius: 30px; border: 1px solid rgba(230,230,230,.38);
+      background: #090909;
+      box-shadow: 0 0 24px rgba(255,255,255,.10), 0 0 58px rgba(220,220,220,.05), 0 0 95px rgba(170,170,170,.03), inset 0 0 25px rgba(255,255,255,.02);
+    }
+    .sensitivity-header { height: 70px; padding: 7px 14px 7px 18px; border-bottom-color: rgba(220,220,220,.15); }
+    .sensitivity-header span:first-child { color: #b0b0b0; }
+    .sensitivity-row { border-color: rgba(220,220,220,.20); background: rgba(22,22,22,.55); }
+    .sensitivity-value { color: #ffffff; text-shadow: 0 0 10px rgba(255,255,255,.15); }
+    .sensitivity-generate { border-color: #e0e0e0; color: #e0e0e0; background: #0d0d0d; box-shadow: 0 0 12px rgba(255,255,255,.10); }
+    .sensitivity-generate:active { background: #1a1a1a; }
+
+    .functions-container { gap: 7px; }
+    .function-label { min-height: 0; height: 50px; padding: 7px 10px; border-radius: 10px; gap: 1px; }
+    .function-label .label-row { margin-top: 0; min-height: 20px; }
+    .function-label .func-name { font-size: 0.72rem; font-weight: 650; letter-spacing: 0.25px; line-height: 1.1; }
+    .function-label .func-desc { font-size: 0.50rem; letter-spacing: 0.15px; padding-left: 0; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 2px); }
+    .checkbox-gota { transform: scale(0.88); transform-origin: right center; }
+  </style>
+
+  <style id="final-layout-fix">
+    .panel { width: 340px !important; height: 340px !important; max-width: calc(100vw - 16px); max-height: calc(100vh - 24px); box-sizing: border-box; border-radius: 30px; }
+    .panel-body { min-width: 0; }
+    .tab-sidebar { width: 68px !important; box-sizing: border-box; flex: 0 0 68px; padding-top: 18px; gap: 9px; }
+    .tab-btn { width: 50px !important; height: 50px !important; flex: 0 0 50px; }
+    .top-bar { left: 68px !important; padding-left: 56px; }
+    .top-bar::before, .top-bar::after { left: 56px; }
+    .content-area { min-width: 0; box-sizing: border-box; padding: 70px 10px 10px 10px; }
+    .tab-content { min-width: 0; width: 100%; box-sizing: border-box; }
+    .functions-container { width: 100%; gap: 7px; box-sizing: border-box; }
+    .function-label, .bypass-label, .slider-label-custom { box-sizing: border-box !important; width: 100% !important; max-width: 100%; min-width: 0; }
+    .function-label { height: 48px; min-height: 48px; padding: 7px 10px; border-radius: 10px; }
+    .function-label .label-row { min-width: 0; }
+    .function-label .func-name { font-size: 0.68rem; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 44px); }
+    .function-label .func-desc { font-size: 0.45rem; line-height: 1.05; max-width: 100%; }
+    .checkbox-gota { transform: scale(0.82); }
+    .slider-label-custom { min-height: 48px; height: 48px; padding: 8px 10px; border-radius: 10px; }
+    .bypass-container { gap: 6px; margin-top: 4px; }
+    .bypass-label { min-height: 45px; height: 45px; padding: 10px 10px 12px; border-radius: 10px; }
+    .bypass-label .func-name { font-size: 0.68rem; }
+    .bypass-status { font-size: 0.62rem; }
+    .sensitivity-panel { width: min(320px, calc(100vw - 20px)) !important; height: min(470px, calc(100vh - 24px)) !important; min-height: 430px !important; box-sizing: border-box; border-radius: 30px; background: #0b0b0b; }
+    .sensitivity-header { height: 68px; padding: 8px 16px; }
+    .sensitivity-body { min-height: 0; height: calc(100% - 68px); padding: 14px 12px 12px; overflow: hidden; }
+    #sensitivity-result { flex: 0 0 auto; gap: 5px; }
+    .sensitivity-row { box-sizing: border-box; min-height: 34px; height: 34px; padding: 7px 10px; border-radius: 8px; }
+    .sensitivity-name { font-size: .62rem; }
+    .sensitivity-value { font-size: .82rem; }
+    .sensitivity-generate { display: block !important; flex: 0 0 auto; width: 100%; height: 40px; margin-top: 12px; padding: 8px; border-radius: 9px; background: #101010; color: #f0f0f0; border-color: rgba(240,240,240,.8); box-shadow: 0 0 14px rgba(255,255,255,.12); position: relative; z-index: 5; }
+    .sensitivity-hint { margin-top: 7px; font-size: .44rem; }
+  </style>
+
+  <style>
+    .developed-by {
+      position: absolute;
+      left: 68px;
+      right: 0;
+      bottom: 9px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      color: rgba(220, 220, 220, .72);
+      pointer-events: none;
+      z-index: 20;
+    }
+  </style>
+
+  <style>
+    .top-bar::before, .top-bar::after { content: none !important; display: none !important; }
+    .top-bar-text-top { left: 50% !important; right: auto !important; top: 14px !important; transform: translateX(-50%); font-size: 15px !important; letter-spacing: 1.2px !important; color: rgba(245,245,245,.92) !important; text-shadow: 0 0 12px rgba(255,255,255,.10); white-space: nowrap; }
+    .top-bar-text-bottom { display: none !important; }
+    .function-label { min-height: 42px !important; height: 42px !important; padding: 8px 10px !important; gap: 0 !important; }
+    .function-label .label-row { margin-top: 0 !important; height: 100%; }
+    .function-label .func-name { font-size: .78rem !important; line-height: 1 !important; max-width: calc(100% - 44px); }
+    .function-label .func-desc { display: none !important; }
+    .developed-by { position: absolute; left: 68px; right: 0; bottom: 7px; text-align: center; font-family: Arial, sans-serif; font-size: 8px; font-weight: 600; letter-spacing: .45px; color: rgba(220,220,220,.72); pointer-events: none; z-index: 30; white-space: nowrap; }
+  </style>
+
+  <style>
+    .top-bar::before, .top-bar::after { content: none !important; display: none !important; }
+    .top-bar { align-items: flex-start !important; justify-content: center !important; padding: 7px 58px 7px 64px !important; }
+    #tabTitle, .top-bar-text-top { position: absolute !important; left: 64px !important; right: auto !important; top: 14px !important; transform: none !important; text-align: left !important; font-size: 15px !important; letter-spacing: 1.2px !important; white-space: nowrap !important; }
+    .top-bar-text-bottom { display: none !important; }
+    .developed-by { position: absolute !important; left: 68px !important; right: 0 !important; bottom: 8px !important; width: auto !important; text-align: center !important; font-family: Arial, sans-serif !important; font-size: 8px !important; font-weight: 600 !important; letter-spacing: .45px !important; color: rgba(220,220,220,.72) !important; pointer-events: none !important; z-index: 50 !important; }
+  </style>
+
+  <style>
+    #tabTitle, .top-bar-text-top { left: 57px !important; top: 11px !important; font-size: 19px !important; font-weight: 700 !important; letter-spacing: 1.4px !important; }
+  </style>
+
+  <style>
+    #tabTitle, .top-bar-text-top { left: 49px !important; top: 17px !important; }
+  </style>
+
+  <style>
+    #tabTitle, .top-bar-text-top { top: 21px !important; }
+    .developed-by { left: 58px !important; right: 0 !important; text-align: center !important; }
+  </style>
+
+  <style>
+    .top-bar { height: 60px !important; }
+    .content-area { padding-top: 60px !important; }
+  </style>
+
+  <style>
+    #tabTitle, .top-bar-text-top { left: 42px !important; }
+    .developed-by { left: 45px !important; right: 13px !important; }
+  </style>
+
+  <style>
+    .status-dot-script {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border: 2px solid rgba(200,200,200,.42);
+      border-radius: 50%;
+      background: transparent;
+      box-sizing: border-box;
+      vertical-align: middle;
+    }
+    .bypass-status.loading .status-dot-script,
+    .bypass-status.injecting .status-dot-script {
+      border-color: #ffffff;
+      background: #ffffff;
+      box-shadow: 0 0 7px rgba(255,255,255,.65);
+      animation: bypassDotBlink .65s ease-in-out infinite;
+    }
+    .bypass-status.active .status-dot-script,
+    .bypass-status.success .status-dot-script {
+      border-color: #ffffff;
+      background: #ffffff;
+      box-shadow: 0 0 7px rgba(255,255,255,.65);
+    }
+    @keyframes bypassDotBlink {
+      0%,100% { opacity:.35; transform:scale(.82); }
+      50% { opacity:1; transform:scale(1); }
+    }
+  </style>
+
+  <style id="black-white-panel-theme">
+    /* Tema monocromático: preto como cor principal e branco como cor secundária */
+    :root {
+      --bw-black: #000000;
+      --bw-surface: #080808;
+      --bw-surface-2: #121212;
+      --bw-white: #ffffff;
+      --bw-muted: #bdbdbd;
+      --bw-border: rgba(255,255,255,.28);
+    }
+    body { background: var(--bw-black); }
+    .panel-wrapper::before {
+      background: radial-gradient(ellipse at center, rgba(255,255,255,.12) 0%, rgba(255,255,255,.055) 30%, rgba(0,0,0,0) 72%);
+    }
+    .panel-wrapper::after {
+      background: radial-gradient(ellipse at center, rgba(255,255,255,.09) 0%, rgba(255,255,255,.025) 40%, transparent 74%);
+    }
+    .panel, .sensitivity-panel {
+      background: linear-gradient(145deg, #121212, #050505);
+      border-color: var(--bw-border);
+      box-shadow: 0 0 26px rgba(255,255,255,.12), 0 0 70px rgba(255,255,255,.045), inset 0 0 25px rgba(255,255,255,.025), 0 18px 34px rgba(0,0,0,.9);
+    }
+    .top-bar { background: linear-gradient(180deg, #171717, #080808); border-bottom-color: rgba(255,255,255,.28); box-shadow: 0 2px 20px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.04); }
+    .top-bar-text-top { color: var(--bw-white) !important; text-shadow: 0 0 14px rgba(255,255,255,.28) !important; }
+    .tab-sidebar { background: linear-gradient(180deg, #111111, #030303); border-right-color: rgba(255,255,255,.24); }
+    .tab-btn { background: #171717; border-color: rgba(255,255,255,.24); color: rgba(255,255,255,.65); }
+    .tab-btn:hover { background: #242424; border-color: rgba(255,255,255,.65); color: #ffffff; }
+    .tab-btn.active { background: linear-gradient(145deg, #3a3a3a, #171717); border-color: #ffffff; color: #ffffff; box-shadow: 0 0 20px rgba(255,255,255,.22), inset 0 0 12px rgba(255,255,255,.06); text-shadow: 0 0 10px rgba(255,255,255,.35); }
+    .content-area { background: #070707; }
+    .function-label, .bypass-label, .slider-label-custom { background: rgba(20,20,20,.82); border-color: rgba(255,255,255,.20); box-shadow: inset 0 1px 3px rgba(255,255,255,.03), 0 4px 8px rgba(0,0,0,.6); }
+    .function-label:hover, .bypass-label:hover, .slider-label-custom:hover { background: rgba(39,39,39,.78); border-color: rgba(255,255,255,.5); }
+    .function-label .func-name, .bypass-label .func-name, .func-name { color: var(--bw-white); }
+    .function-label .func-desc, .bypass-status, .status-container-injector { color: rgba(255,255,255,.58); }
+    .bypass-label.active { border-color: #ffffff; box-shadow: 0 0 25px rgba(255,255,255,.22), inset 0 0 28px rgba(255,255,255,.035); }
+    .bypass-loading-bar { background: linear-gradient(90deg, #555555, #ffffff, #aaaaaa); box-shadow: 0 0 10px rgba(255,255,255,.4); }
+    .gota-track { background: #090909; border-color: rgba(255,255,255,.32); }
+    .gota-thumb { background: radial-gradient(circle at 40% 35%, #ffffff, #bdbdbd); }
+    .checkbox-gota input:checked ~ .gota-track { background: rgba(255,255,255,.2); border-color: #ffffff; box-shadow: inset 0 0 25px rgba(255,255,255,.2), 0 0 20px rgba(255,255,255,.18); }
+    .checkbox-gota input:checked ~ .gota-thumb { background: #ffffff; box-shadow: 0 0 25px rgba(255,255,255,.45), 0 4px 12px rgba(0,0,0,.7); }
+    .slider-value-custom, .log-check { color: #ffffff; text-shadow: 0 0 10px rgba(255,255,255,.32); }
+    .slider-track-custom input[type="range"]::-webkit-slider-thumb, .slider-track-custom input[type="range"]::-moz-range-thumb { background: #ffffff; border-color: rgba(255,255,255,.7); box-shadow: 0 0 20px rgba(255,255,255,.3), 0 2px 8px rgba(0,0,0,.7); }
+    .log-panel, #injection-log { background: #020202; border-color: rgba(255,255,255,.22); }
+    .log-function, .loading-text { color: #ffffff; }
+    .log-time { color: rgba(255,255,255,.62); }
+    .loading-bar { background: linear-gradient(90deg, #555555, #ffffff, #aaaaaa); box-shadow: 0 0 15px rgba(255,255,255,.28); }
+    .inject-btn { background: radial-gradient(ellipse at center, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 42%, #0d0d0d 72%); border-color: rgba(255,255,255,.55); color: #ffffff; box-shadow: 0 0 18px rgba(255,255,255,.1), inset 0 0 20px rgba(255,255,255,.02); }
+    .inject-btn:hover { background: radial-gradient(ellipse at center, rgba(255,255,255,.24) 0%, rgba(255,255,255,.07) 42%, #0d0d0d 72%); border-color: #ffffff; box-shadow: 0 0 28px rgba(255,255,255,.24), inset 0 0 30px rgba(255,255,255,.03); }
+    .inject-btn.injecting, .inject-btn.success { border-color: #ffffff; color: #ffffff; background: radial-gradient(ellipse at center, rgba(255,255,255,.25) 0%, rgba(255,255,255,.06) 42%, #0d0d0d 72%); }
+    .status-container-injector .status-dot.active, .status-container-injector .status-dot.injecting { background: #ffffff; border-color: #ffffff; box-shadow: 0 0 12px rgba(255,255,255,.55); }
+    .developed-by { color: rgba(255,255,255,.58); }
+    .sensitivity-header { border-bottom-color: rgba(255,255,255,.28); }
+    .sensitivity-header span:last-child, .sensitivity-value { color: #ffffff; }
+    .sensitivity-row { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.035); }
+    .sensitivity-generate { border-color: #ffffff; background: #111111; color: #ffffff; box-shadow: 0 0 14px rgba(255,255,255,.15); }
+    .sensitivity-generate:active { background: #292929; }
+  </style>
+
+
+  <style id="bb-panel-size-adjustment">
+    /* +10px em cada lado: 20px no tamanho total */
+    .panel {
+      width: 360px !important;
+      height: 360px !important;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 24px);
+    }
+    .sensitivity-panel {
+      width: min(340px, calc(100vw - 20px)) !important;
+      height: min(490px, calc(100vh - 24px)) !important;
+      min-height: 450px !important;
+    }
+  </style>
+
+
+  <style id="black-white-toggle-theme">
+    /* Switches ativos em branco */
+    .checkbox-gota input.gota-input:checked ~ .gota-track,
+    .checkbox-gota input[type="checkbox"]:checked ~ .gota-track {
+      background: rgba(255,255,255,.22) !important;
+      border-color: rgba(255,255,255,.9) !important;
+      box-shadow: inset 0 0 16px rgba(255,255,255,.16), 0 0 12px rgba(255,255,255,.16) !important;
+    }
+    .checkbox-gota input.gota-input:checked ~ .gota-thumb,
+    .checkbox-gota input[type="checkbox"]:checked ~ .gota-thumb {
+      background: #ffffff !important;
+      border: 1px solid #ffffff !important;
+      box-shadow: 0 0 14px rgba(255,255,255,.45), 0 3px 8px rgba(0,0,0,.8) !important;
+      color: #ffffff !important;
+    }
+    .checkbox-gota.gota-splash .gota-thumb,
+    .checkbox-gota input.gota-input:active ~ .gota-thumb {
+      animation: none !important;
+      box-shadow: 0 0 16px rgba(255,255,255,.48), 0 3px 8px rgba(0,0,0,.8) !important;
+    }
+    .checkbox-gota input.gota-input:checked ~ .gota-thumb::after { background: rgba(255,255,255,.58) !important; }
+
+    .demo-notice {
+      position: fixed;
+      z-index: 10000;
+      left: 50%;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(94vw, 540px);
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 7px;
+      background: rgba(0, 0, 0, .9);
+      color: #d0d0d0;
+      font: 10px/1.4 Arial, sans-serif;
+      letter-spacing: .2px;
+      text-align: center;
+      pointer-events: none;
+    }
+  </style>
+
+</head>
+<body>
+  <div class="panel-wrapper">
+    <div class="panel">
+      <div class="top-bar"><span class="top-bar-text-top" id="tabTitle">AIMBOT</span></div>
+      <div class="panel-body">
+        <div class="tab-sidebar">
+          <div class="tab-btn active" data-tab="tab1"><img src="./A1.png" alt="A1" style="width: 100%; height: 100%; object-fit: contain;"></div>
+          <div class="tab-btn" data-tab="tab2"><img src="./P2.png" alt="P2" style="width: 100%; height: 100%; object-fit: contain;"></div>
+          <div class="tab-btn" data-tab="tab3"><img src="./A3.png" alt="A3" style="width: 100%; height: 100%; object-fit: contain;"></div>
+        </div>
+        <div class="content-area">
+          <div id="tab1" class="tab-content active">
+            <div class="functions-container">
+              <label class="function-label" id="label-aimbot"><div class="label-row"><span class="func-name">Melhorar Precisão</span><span class="checkbox-gota"><input type="checkbox" class="gota-input" data-function="AIMBOT" data-tab="tab1" id="cb-aimbot"><span class="gota-track"></span><span class="gota-thumb"></span></span></div></label>
+              <label class="function-label" id="label-precision"><div class="label-row"><span class="func-name">Parar Tremedeira</span><span class="checkbox-gota"><input type="checkbox" class="gota-input" data-function="PRECISION" data-tab="tab1" id="cb-precision"><span class="gota-track"></span><span class="gota-thumb"></span></span></div></label>
+              <label class="function-label" id="label-head"><div class="label-row"><span class="func-name">Melhorar Recoil</span><span class="checkbox-gota"><input type="checkbox" class="gota-input" data-function="PRIORITIZE HEAD" data-tab="tab1" id="cb-head"><span class="gota-track"></span><span class="gota-thumb"></span></span></div></label>
+            </div>
+            <div class="loading-bar-container" id="loadingBarContainer"><div class="loading-bar" id="loadingBar"></div></div>
+            <div class="loading-text" id="loadingText">INJETANDO...</div>
+            <div class="spacer"></div>
+            <div class="log-panel" id="logPanel"><div class="log-empty">AGUARDANDO INJEÇÃO...</div></div>
+          </div>
+          <div id="tab2" class="tab-content">
+            <div class="slider-label-custom"><div class="slider-header"><span class="func-name">Segurança</span><span class="slider-value-custom" id="securityValue">0%</span></div><div class="slider-track-custom"><input type="range" min="0" max="100" value="0" id="securitySlider"></div></div>
+            <div class="bypass-container">
+              <label class="bypass-label" id="bypass-security"><div class="label-content"><span class="func-name">Bypass Security</span><span class="bypass-status" id="status-security"><span class="status-dot-script"></span></span></div><div class="bypass-loading-bar-container" id="loading-security"><div class="bypass-loading-bar" id="bar-security"></div></div></label>
+              <label class="bypass-label" id="bypass-dll"><div class="label-content"><span class="func-name">Bypass DLL</span><span class="bypass-status" id="status-dll"><span class="status-dot-script"></span></span></div><div class="bypass-loading-bar-container" id="loading-dll"><div class="bypass-loading-bar" id="bar-dll"></div></div></label>
+              <label class="bypass-label" id="bypass-ipv4"><div class="label-content"><span class="func-name">Bypass IPv4</span><span class="bypass-status" id="status-ipv4"><span class="status-dot-script"></span></span></div><div class="bypass-loading-bar-container" id="loading-ipv4"><div class="bypass-loading-bar" id="bar-ipv4"></div></div></label>
+            </div>
+            <div class="spacer"></div>
+          </div>
+          <div id="tab3" class="tab-content">
+            <div class="injector-container">
+              <button class="inject-btn" id="btnInjectFF" onclick="injectFreeFireNormal()"><span class="btn-text">▶ Injetar FF</span></button>
+              <button class="inject-btn" id="btnInjectMax" onclick="injectFreeFireMax()"><span class="btn-text">▶ Injetar FF MAX</span></button>
+              <div class="status-container-injector"><span class="status-dot" id="statusDot"></span><span class="status-text" id="statusText">Aguardando injeção...</span></div>
+              <textarea id="injection-log" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="developed-by">developed by yzingzz</div>
+    </div>
+  </div>
+
+  <div class="demo-notice" role="note">Demonstração visual: os controles não injetam nem modificam o Free Fire.</div>
+
+  <script>
+    (function() {
+      var saved = sessionStorage.getItem('aimbot_injected');
+      if (saved === 'true') {
+        window.injectionCompleted = true;
+        window.injectionGameType = sessionStorage.getItem('aimbot_gametype') || 'FF';
+        window.savedInjectionLog = sessionStorage.getItem('aimbot_log') || '';
+      } else {
+        window.injectionCompleted = false;
+        window.injectionGameType = '';
+        window.savedInjectionLog = '';
+      }
+    })();
+
+    (function() {
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      var tabContents = document.querySelectorAll('.tab-content');
+      var logPanel = document.getElementById('logPanel');
+      var loadingBarContainer = document.getElementById('loadingBarContainer');
+      var loadingBar = document.getElementById('loadingBar');
+      var loadingText = document.getElementById('loadingText');
+      var isProcessing = false;
+      var queue = [];
+
+      var bypassElements = {
+        'BYPASS SECURITY': { label: document.getElementById('bypass-security'), status: document.getElementById('status-security'), loadingContainer: document.getElementById('loading-security'), loadingBar: document.getElementById('bar-security'), name: 'BYPASS SECURITY' },
+        'BYPASS DLL': { label: document.getElementById('bypass-dll'), status: document.getElementById('status-dll'), loadingContainer: document.getElementById('loading-dll'), loadingBar: document.getElementById('bar-dll'), name: 'BYPASS DLL' },
+        'BYPASS IPV4': { label: document.getElementById('bypass-ipv4'), status: document.getElementById('status-ipv4'), loadingContainer: document.getElementById('loading-ipv4'), loadingBar: document.getElementById('bar-ipv4'), name: 'BYPASS IPV4' }
+      };
+
+      var bypassOrder = ['BYPASS SECURITY', 'BYPASS DLL', 'BYPASS IPV4'];
+      var currentActiveBypass = [];
+      var isBypassQueueRunning = false;
+      var bypassQueue = [];
+      var labelMap = { 'AIMBOT': document.getElementById('label-aimbot'), 'PRECISION': document.getElementById('label-precision'), 'PRIORITIZE HEAD': document.getElementById('label-head') };
+      var cbMap = { 'AIMBOT': document.getElementById('cb-aimbot'), 'PRECISION': document.getElementById('cb-precision'), 'PRIORITIZE HEAD': document.getElementById('cb-head') };
+      var securitySlider = document.getElementById('securitySlider');
+      var securityValue = document.getElementById('securityValue');
+      var functionStates = { 'AIMBOT': false, 'PRECISION': false, 'PRIORITIZE HEAD': false, 'BYPASS SECURITY': false, 'BYPASS DLL': false, 'BYPASS IPV4': false };
+      var functionNameMap = { 'AIMBOT': 'Melhorar Precisão', 'PRECISION': 'Parar Tremedeira', 'PRIORITIZE HEAD': 'Melhorar Recoil', 'BYPASS SECURITY': 'Bypass Security', 'BYPASS DLL': 'Bypass DLL', 'BYPASS IPV4': 'Bypass IPv4' };
+
+      function forceActivateAllBypass() {
+        securitySlider.value = 100;
+        securityValue.textContent = '100%';
+        var allBypass = ['BYPASS SECURITY', 'BYPASS DLL', 'BYPASS IPV4'];
+        allBypass.forEach(function(name) {
+          if (currentActiveBypass.indexOf(name) === -1) activateBypassDirect(name);
+        });
+      }
+
+      function activateBypassDirect(name) {
+        var el = bypassElements[name];
+        el.label.classList.add('active');
+        el.status.textContent = '✓';
+        el.status.className = 'bypass-status active';
+        if (currentActiveBypass.indexOf(name) === -1) currentActiveBypass.push(name);
+        functionStates[name] = true;
+        el.label.style.animation = 'none';
+        void el.label.offsetWidth;
+        el.label.style.animation = 'bypassPulseSoft 1s ease-out';
+      }
+
+      function animateBypassLoading(name, callback) {
+        var el = bypassElements[name];
+        el.label.classList.add('loading');
+        el.loadingContainer.classList.add('active');
+        el.loadingBar.style.width = '0%';
+        el.status.textContent = '●';
+        el.status.className = 'bypass-status loading';
+        var progress = 0;
+        var duration = 600;
+        var interval = 20;
+        var step = (100 / duration) * interval;
+        var loadingInterval = setInterval(function() {
+          progress += step;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(loadingInterval);
+            el.loadingBar.style.width = '100%';
+            setTimeout(function() {
+              el.loadingContainer.classList.remove('active');
+              el.loadingBar.style.width = '0%';
+              el.label.classList.remove('loading');
+              el.label.classList.add('active');
+              el.status.textContent = '✓';
+              el.status.className = 'bypass-status active';
+              if (currentActiveBypass.indexOf(name) === -1) currentActiveBypass.push(name);
+              el.label.style.animation = 'none';
+              void el.label.offsetWidth;
+              el.label.style.animation = 'bypassPulseSoft 1s ease-out';
+              functionStates[name] = true;
+              if (callback) callback();
+            }, 200);
+          } else {
+            el.loadingBar.style.width = progress + '%';
+          }
+        }, interval);
+      }
+
+      function deactivateBypass(name) {
+        var el = bypassElements[name];
+        el.label.classList.remove('active', 'loading');
+        el.loadingContainer.classList.remove('active');
+        el.loadingBar.style.width = '0%';
+        el.status.innerHTML = '<span class="status-dot-script"></span>';
+        el.status.className = 'bypass-status';
+        el.label.style.animation = 'none';
+        var index = currentActiveBypass.indexOf(name);
+        if (index !== -1) currentActiveBypass.splice(index, 1);
+        functionStates[name] = false;
+      }
+
+      function processBypassQueue() {
+        if (isBypassQueueRunning || bypassQueue.length === 0) return;
+        isBypassQueueRunning = true;
+        var name = bypassQueue.shift();
+        if (currentActiveBypass.indexOf(name) !== -1) { isBypassQueueRunning = false; processBypassQueue(); return; }
+        animateBypassLoading(name, function() { isBypassQueueRunning = false; processBypassQueue(); });
+      }
+
+      function processBypassDequeue() {
+        var value = parseInt(securitySlider.value);
+        var shouldBeActive = { 'BYPASS SECURITY': value >= 20, 'BYPASS DLL': value >= 50, 'BYPASS IPV4': value >= 100 };
+        bypassOrder.forEach(function(name) { if (!shouldBeActive[name] && currentActiveBypass.indexOf(name) !== -1) deactivateBypass(name); });
+        bypassOrder.forEach(function(name) { if (shouldBeActive[name] && currentActiveBypass.indexOf(name) === -1 && bypassQueue.indexOf(name) === -1) bypassQueue.push(name); });
+        processBypassQueue();
+      }
+
+      securitySlider.addEventListener('input', function() {
+        var value = parseInt(this.value);
+        securityValue.textContent = value + '%';
+        processBypassDequeue();
+      });
+
+      function switchTab(tabId) {
+        var tabTitle = document.getElementById('tabTitle');
+        var tabTitles = { 'tab1': 'AIMBOT', 'tab2': 'BYPASS', 'tab3': 'INJEÇÃO' };
+        if (tabTitle) tabTitle.textContent = tabTitles[tabId] || 'AIMBOT';
+        tabButtons.forEach(function(btn) { btn.classList.remove('active'); });
+        tabContents.forEach(function(content) { content.classList.remove('active'); });
+        var activeBtn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+        if (activeBtn) activeBtn.classList.add('active');
+        var activeContent = document.getElementById(tabId);
+        if (activeContent) {
+          activeContent.classList.add('active');
+          if (tabId === 'tab2') {
+            securityValue.textContent = securitySlider.value + '%';
+            var currentValue = parseInt(securitySlider.value);
+            if (currentValue >= 20 && currentActiveBypass.indexOf('BYPASS SECURITY') === -1) activateBypassDirect('BYPASS SECURITY');
+            if (currentValue >= 50 && currentActiveBypass.indexOf('BYPASS DLL') === -1) activateBypassDirect('BYPASS DLL');
+            if (currentValue >= 100 && currentActiveBypass.indexOf('BYPASS IPV4') === -1) activateBypassDirect('BYPASS IPV4');
+          }
+          if (tabId === 'tab3') {
+            setTimeout(function() {
+              if (window.injectionCompleted) {
+                var gameType = window.injectionGameType;
+                var btn = document.getElementById(gameType === 'FF' ? 'btnInjectFF' : 'btnInjectMax');
+                var otherBtn = document.getElementById(gameType === 'FF' ? 'btnInjectMax' : 'btnInjectFF');
+                var statusDot = document.getElementById('statusDot');
+                var statusText = document.getElementById('statusText');
+                var logContainer = document.getElementById('injection-log');
+                if (btn) { btn.className = 'inject-btn success'; btn.querySelector('.btn-text').textContent = '▶ PRONTO ✓'; }
+                if (otherBtn) { otherBtn.className = 'inject-btn'; otherBtn.querySelector('.btn-text').textContent = otherBtn.id === 'btnInjectFF' ? '▶ Injetar FF' : '▶ Injetar FF MAX'; }
+                if (statusDot) statusDot.className = 'status-dot active';
+                if (statusText) statusText.textContent = 'Injeção ativa e funcionando!';
+                if (logContainer && window.savedInjectionLog) { logContainer.value = window.savedInjectionLog; logContainer.classList.add('log-green'); logContainer.style.color = '#ffffff'; }
+              }
+            }, 50);
+          }
+        }
+      }
+
+      tabButtons.forEach(function(btn) { btn.addEventListener('click', function(e) { var tabId = this.getAttribute('data-tab'); if (tabId) switchTab(tabId); }); });
+
+      function addGotaEffect(checkboxElement) {
+        var container = checkboxElement.closest('.checkbox-gota');
+        if (!container) return;
+        checkboxElement.addEventListener('change', function(e) { setTimeout(function() { container.classList.remove('gota-splash'); void container.offsetWidth; container.classList.add('gota-splash'); setTimeout(function() { container.classList.remove('gota-splash'); }, 400); }, 20); });
+      }
+
+      function addLogEntry(functionName, isActive) {
+        if (!logPanel) return;
+        functionStates[functionName] = isActive;
+        var emptyMessage = logPanel.querySelector('.log-empty');
+        if (emptyMessage) emptyMessage.remove();
+        var existingEntries = logPanel.querySelectorAll('.log-entry');
+        existingEntries.forEach(function(entry) { var functionSpan = entry.querySelector('.log-function'); if (functionSpan && functionSpan.textContent === (functionNameMap[functionName] || functionName)) entry.remove(); });
+        var now = new Date();
+        var timeString = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+        var logEntry = document.createElement('div');
+        logEntry.className = 'log-entry';
+        if (!isActive) logEntry.classList.add('inactive');
+        var timeSpan = document.createElement('span'); timeSpan.className = 'log-time'; timeSpan.textContent = timeString;
+        var functionSpan = document.createElement('span'); functionSpan.className = 'log-function'; functionSpan.textContent = functionNameMap[functionName] || functionName;
+        var checkSpan = document.createElement('span'); checkSpan.className = 'log-check'; checkSpan.textContent = isActive ? '✓' : 'X';
+        logEntry.appendChild(timeSpan); logEntry.appendChild(functionSpan); logEntry.appendChild(checkSpan);
+        logPanel.appendChild(logEntry);
+        logPanel.scrollTop = logPanel.scrollHeight;
+        while (logPanel.children.length > 4) logPanel.removeChild(logPanel.firstChild);
+      }
+
+      function processQueue() {
+        if (isProcessing || queue.length === 0) return;
+        isProcessing = true;
+        var item = queue.shift();
+        var functionName = item.functionName, isActive = item.isActive, checkbox = item.checkbox;
+        var displayName = functionNameMap[functionName] || functionName;
+        if (!isActive) { checkbox.disabled = false; var labelEl = labelMap[functionName]; if (labelEl) labelEl.classList.remove('loading'); addLogEntry(functionName, false); isProcessing = false; processQueue(); return; }
+        checkbox.disabled = true;
+        var labelEl = labelMap[functionName];
+        if (labelEl) labelEl.classList.add('loading');
+        loadingBarContainer.classList.add('active');
+        loadingText.classList.add('active');
+        loadingBar.style.width = '0%';
+        loadingText.textContent = 'INJETANDO ' + displayName + '... 0%';
+        var progress = 0;
+        var duration = 600;
+        var interval = 20;
+        var step = (100 / duration) * interval;
+        var loadingInterval = setInterval(function() {
+          progress += step;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(loadingInterval);
+            loadingBar.style.width = '100%';
+            loadingText.textContent = 'INJETANDO ' + displayName + '... 100%';
+            setTimeout(function() {
+              loadingBarContainer.classList.remove('active');
+              loadingText.classList.remove('active');
+              loadingBar.style.width = '0%';
+              checkbox.disabled = false;
+              if (labelEl) labelEl.classList.remove('loading');
+              if (checkbox.checked) addLogEntry(functionName, true);
+              isProcessing = false;
+              processQueue();
+            }, 200);
+          } else {
+            loadingBar.style.width = progress + '%';
+            loadingText.textContent = 'INJETANDO ' + displayName + '... ' + Math.floor(progress) + '%';
+          }
+        }, interval);
+      }
+
+      function enqueueAction(functionName, isActive, checkbox) {
+        var existingIndex = queue.findIndex(function(item) { return item.functionName === functionName; });
+        if (existingIndex !== -1) queue.splice(existingIndex, 1);
+        queue.push({ functionName: functionName, isActive: isActive, checkbox: checkbox });
+        processQueue();
+      }
+
+      var allCheckboxes = document.querySelectorAll('.gota-input');
+      allCheckboxes.forEach(function(cb) {
+        addGotaEffect(cb);
+        cb.addEventListener('change', function(e) {
+          var functionName = this.getAttribute('data-function');
+          var tab = this.getAttribute('data-tab');
+          if (functionName && tab === 'tab1') { if (this.disabled) return; enqueueAction(functionName, this.checked, this); }
+        });
+      });
+
+      var defaultTab = document.querySelector('.tab-btn.active');
+      if (!defaultTab) {
+        var firstTabBtn = document.querySelector('.tab-btn[data-tab="tab1"]');
+        if (firstTabBtn) { firstTabBtn.classList.add('active'); var tab1Content = document.getElementById('tab1'); if (tab1Content) tab1Content.classList.add('active'); }
+      } else {
+        var activeTabId = defaultTab.getAttribute('data-tab');
+        if (activeTabId) { document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); }); var activeDiv = document.getElementById(activeTabId); if (activeDiv) activeDiv.classList.add('active'); }
+      }
+
+      window.getActiveFunctionsList = function() {
+        var active = [];
+        var order = ['AIMBOT', 'PRECISION', 'PRIORITIZE HEAD', 'BYPASS SECURITY', 'BYPASS DLL', 'BYPASS IPV4'];
+        order.forEach(function(key) { if (functionStates[key]) active.push(key); });
+        return active;
+      };
+      window.functionNameMap = functionNameMap;
+      window.forceActivateAllBypass = forceActivateAllBypass;
+    })();
+
+    var injectionActive = false;
+    var alreadyInjected = false;
+
+    function detectDevice() {
+      var userAgent = navigator.userAgent || navigator.vendor || window.opera;
+      return { isAndroid: /android/i.test(userAgent), isIOS: /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream };
+    }
+
+    function addLogEntry(message, type) {
+      var logContainer = document.getElementById('injection-log');
+      if (!logContainer) return;
+      var timestamp = new Date().toLocaleTimeString('pt-BR');
+      var prefix = type === 'warning' ? '[AVISO]' : type === 'error' ? '[ERRO]' : type === 'success' ? '[SUCESSO]' : type === 'sistema' ? '[SISTEMA]' : '[INFO]';
+      var logMessage = '[' + timestamp + '] ' + prefix + ' ' + message + '\n';
+      logContainer.value += logMessage;
+      logContainer.scrollTop = logContainer.scrollHeight;
+      window.savedInjectionLog = logContainer.value;
+    }
+
+    function setStatus(text, isActive, isInjecting) {
+      var statusDot = document.getElementById('statusDot');
+      var statusText = document.getElementById('statusText');
+      if (!statusDot || !statusText) return;
+      statusDot.className = 'status-dot';
+      if (isInjecting) statusDot.classList.add('injecting');
+      else if (isActive) statusDot.classList.add('active');
+      statusText.textContent = text;
+    }
+
+    function clearLog() { var logContainer = document.getElementById('injection-log'); if (logContainer) logContainer.value = ''; window.savedInjectionLog = ''; }
+    function makeLogGreen() { var logContainer = document.getElementById('injection-log'); if (logContainer) { logContainer.classList.add('log-green'); logContainer.style.color = '#ffffff'; } }
+    function makeLogRed() { var logContainer = document.getElementById('injection-log'); if (logContainer) { logContainer.classList.remove('log-green'); logContainer.style.color = '#cccccc'; } }
+
+    function openGame(protocol) { window.location.href = protocol; }
+
+    function injectFreeFireNormal() { if (injectionActive) { alert('⚠️ Injeção já está em andamento!'); return; } startInjection('FF', 'freefireth://'); }
+    function injectFreeFireMax() { if (injectionActive) { alert('⚠️ Injeção já está em andamento!'); return; } startInjection('FF MAX', 'freefiremax://'); }
+
+    function startInjection(gameType, protocol) {
+      var btn = gameType === 'FF' ? document.getElementById('btnInjectFF') : document.getElementById('btnInjectMax');
+      if (alreadyInjected) { addLogEntry('Reinjetando... Abrindo FreeFire diretamente.', 'info'); setTimeout(function() { openGame(protocol); }, 300); return; }
+      injectionActive = true;
+      if (btn) { btn.classList.remove('success'); btn.classList.add('injecting'); btn.querySelector('.btn-text').textContent = ' INJETANDO...'; }
+      setStatus('Injetando funções...', false, true);
+      clearLog();
+      makeLogRed();
+      if (window.forceActivateAllBypass) window.forceActivateAllBypass();
+      var activeFunctions = window.getActiveFunctionsList ? window.getActiveFunctionsList() : [];
+      var functionNameMap = window.functionNameMap || {};
+      var displayNames = activeFunctions.map(function(key) { return functionNameMap[key] || key; });
+      var funcIndex = 0;
+
+      function injectNextFunction() {
+        if (funcIndex >= displayNames.length) { setTimeout(function() { startModulePhase(); }, 150); return; }
+        var funcName = displayNames[funcIndex];
+        addLogEntry('Injetando ' + funcName + '...', 'info');
+        setTimeout(function() { addLogEntry('✓ ' + funcName + ' injetado!', 'success'); funcIndex++; setTimeout(injectNextFunction, 200); }, 300);
+      }
+
+      function startModulePhase() {
+        setStatus('Injetando módulos...', false, true);
+        addLogEntry('Verificando módulos...', 'info');
+        setTimeout(function() { addLogEntry('Módulos verificados!', 'info'); }, 400);
+        setTimeout(function() { addLogEntry('Injetando código...', 'info'); }, 700);
+        setTimeout(function() { addLogEntry('Código injetado!', 'success'); }, 1100);
+        setTimeout(function() { addLogEntry('Otimizando sistema...', 'info'); }, 1400);
+        setTimeout(function() {
+          addLogEntry('Sistema pronto!', 'success');
+          alreadyInjected = true;
+          window.injectionCompleted = true;
+          window.injectionGameType = gameType;
+          window.savedInjectionLog = document.getElementById('injection-log') ? document.getElementById('injection-log').value : '';
+          sessionStorage.setItem('aimbot_injected', 'true');
+          sessionStorage.setItem('aimbot_gametype', gameType);
+          sessionStorage.setItem('aimbot_log', window.savedInjectionLog);
+          setStatus('Injeção ativa e funcionando!', true, false);
+          makeLogGreen();
+          if (btn) { btn.classList.remove('injecting'); btn.classList.add('success'); btn.querySelector('.btn-text').textContent = '▶ PRONTO ✓'; }
+          setTimeout(function() {
+            addLogEntry('Abrindo FreeFire' + (gameType === 'FF MAX' ? ' MAX' : '') + '...', 'info');
+            openGame(protocol);
+            setTimeout(function() {
+              addLogEntry('FreeFire' + (gameType === 'FF MAX' ? ' MAX' : '') + ' aberto.', 'success');
+              injectionActive = false;
+              if (btn) { btn.classList.remove('success'); btn.querySelector('.btn-text').textContent = gameType === 'FF' ? '▶ Injetar FF' : '▶ Injetar FF MAX'; }
+              setStatus('Aguardando injeção...', false, false);
+              makeLogRed();
+            }, 1000);
+          }, 1000);
+        }, 1800);
+      }
+
+      if (displayNames.length === 0) {
+        addLogEntry('Nenhuma função ativa!', 'warning');
+        addLogEntry('Ative pelo menos uma função na tab A1.', 'info');
+        setTimeout(function() { injectionActive = false; if (btn) { btn.classList.remove('injecting'); btn.querySelector('.btn-text').textContent = gameType === 'FF' ? '▶ Injetar FF' : '▶ Injetar FF MAX'; } setStatus('Nenhuma função ativa!', false, false); }, 2000);
+        return;
+      }
+      setTimeout(injectNextFunction, 200);
+    }
+  </script>
+
+  <div id="sensitivity-view" aria-hidden="true">
+    <div class="sensitivity-panel">
+      <div class="sensitivity-header">
+        <span>GERADOR</span>
+        <span>SENSIBILIDADE</span>
+      </div>
+      <div class="sensitivity-body">
+        <div id="sensitivity-result"></div>
+        <button type="button" id="generateSensitivityBtn" class="sensitivity-generate">GERAR SENSIBILIDADE</button>
+        <div class="sensitivity-hint">DESLIZE PARA A DIREITA PARA VOLTAR</div>
+      </div>
+    </div>
+  </div>
+
+  <script id="sensitivity-swipe-script">
+    (function () {
+      var sensitivityView = document.getElementById('sensitivity-view');
+      var generateBtn = document.getElementById('generateSensitivityBtn');
+      var result = document.getElementById('sensitivity-result');
+      var mainPanel = document.querySelector('.panel-wrapper');
+      var startX = 0, startY = 0, startTime = 0, tracking = false;
+
+      function showSensitivity() {
+        if (!sensitivityView || !mainPanel) return;
+        mainPanel.classList.add('sensitivity-hidden');
+        sensitivityView.classList.add('active');
+        sensitivityView.setAttribute('aria-hidden', 'false');
+      }
+
+      function showPanel() {
+        if (!sensitivityView || !mainPanel) return;
+        sensitivityView.classList.remove('active');
+        sensitivityView.setAttribute('aria-hidden', 'true');
+        mainPanel.classList.remove('sensitivity-hidden');
+      }
+
+      function randomSensitivity() {
+        return Math.floor(Math.random() * 131) + 70;
+      }
+
+      generateBtn.addEventListener('click', function () {
+        var names = ['Geral', 'Red Dot', '2x', '4x', 'AWM', 'Olhadinha'];
+        result.innerHTML = '';
+        names.forEach(function (name) {
+          var row = document.createElement('div');
+          row.className = 'sensitivity-row';
+          var label = document.createElement('span');
+          label.className = 'sensitivity-name';
+          label.textContent = name;
+          var value = document.createElement('span');
+          value.className = 'sensitivity-value';
+          value.textContent = randomSensitivity();
+          row.appendChild(label);
+          row.appendChild(value);
+          result.appendChild(row);
+        });
+      });
+
+      document.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target.closest && e.target.closest('input, button, textarea, select, label')) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+        tracking = true;
+      }, { passive: true });
+
+      document.addEventListener('touchend', function (e) {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        var elapsed = Date.now() - startTime;
+        if (elapsed > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+        if (dx < 0) showSensitivity();
+        else if (sensitivityView.classList.contains('active')) showPanel();
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

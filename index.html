@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sleepzios Cheats</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* CHUVA */
+#rain {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* PAINEL */
+.login-container {
+    position: relative;
+    z-index: 2;
+    width: 90%;
+    max-width: 370px;
+    padding: 45px 30px 35px;
+    background: rgba(13, 13, 13, 0.94);
+    border: 1px solid #292929;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255,255,255,0.035);
+    animation: fadeIn 0.7s ease;
+}
+
+/* ÍCONE */
+.icon-circle {
+    width: 88px;
+    height: 88px;
+    margin: -88px auto 25px;
+    border-radius: 50%;
+    background: #101010;
+    border: 2px solid #353535;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(255,255,255,0.07);
+}
+
+.icon-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* TEXTOS */
+h1 {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 30px;
+}
+
+/* INPUT */
+.input-box {
+    width: 100%;
+    height: 49px;
+    background: #080808;
+    border: 1px solid #303030;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+.input-box:focus-within {
+    border-color: #777;
+    box-shadow: 0 0 12px rgba(255,255,255,0.05);
+}
+
+.input-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.input-box input::placeholder {
+    color: #555;
+}
+
+/* BOTÃO */
+button {
+    width: 100%;
+    height: 48px;
+    background: #ededed;
+    border: none;
+    border-radius: 9px;
+    color: #080808;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+button:hover {
+    background: #fff;
+    box-shadow: 0 0 20px rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* MENSAGEM */
+#message {
+    font-size: 11px;
+    margin-top: 17px;
+    min-height: 14px;
+    color: #888;
+}
+
+.footer {
+    margin-top: 28px;
+    font-size: 10px;
+    color: #454545;
+    letter-spacing: 1.5px;
+}
+
+.demo-notice {
+    margin-top: 10px;
+    color: #a8a8a8;
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0.2px;
+}
+
+/* ANIMAÇÃO */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="rain"></canvas>
+
+<div class="login-container">
+
+    <div class="icon-circle">
+        <img
+            src="https://i.imgur.com/SPT4vEj.png"
+            alt="Logo"
+        >
+    </div>
+
+    <h1>SLEEPZIOS</h1>
+    <p class="subtitle">discord.gg/sleepff</p>
+
+    <form id="loginForm">
+        <div class="input-box">
+            <input
+                type="password"
+                id="key"
+                placeholder="Digite sua KEY..."
+                autocomplete="off"
+                required
+            >
+        </div>
+
+        <button type="submit" id="accessButton">
+            ACESSAR PAINEL
+        </button>
+    </form>
+
+    <div id="message"></div>
+
+    <div class="footer">
+        SLEEPZIOS CHEATS © 2027
+    </div>
+
+    <p class="demo-notice" role="note">Demonstração visual: esta página não injeta nem modifica o Free Fire.</p>
+
+</div>
+
+<script>
+// CONFIGURAÇÕES DE LOGIN
+// A key não fica mais no código: a validação é feita pelo servidor.
+const API_URL = "https://sleepkeys-n63zj65u.manus.space/api/validate-key";
+
+const loginForm = document.getElementById("loginForm");
+const keyInput = document.getElementById("key");
+const message = document.getElementById("message");
+const accessButton = document.getElementById("accessButton");
+
+function showMessage(text, color) {
+    message.style.color = color;
+    message.textContent = text;
+}
+
+async function checkKey(key) {
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: key })
+    });
+
+    if (!response.ok) {
+        throw new Error("Falha na comunicação com o servidor");
+    }
+
+    return response.json();
+}
+
+// VALIDAÇÃO E REDIRECIONAMENTO
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const key = keyInput.value.trim();
+
+    if (!key) {
+        showMessage("DIGITE SUA KEY PARA CONTINUAR.", "#888");
+        keyInput.focus();
+        return;
+    }
+
+    accessButton.disabled = true;
+    showMessage("VERIFICANDO KEY...", "#888");
+
+    try {
+        const result = await checkKey(key);
+
+        if (result.valid) {
+            showMessage("KEY VALIDADA! REDIRECIONANDO...", "#aaa");
+            accessButton.textContent = "AGUARDE...";
+
+            setTimeout(function() {
+                window.location.href = "./painel.html";
+            }, 500);
+            return;
+        }
+
+        if (result.status === "expired") {
+            showMessage("KEY EXPIRADA. ADQUIRA UMA NOVA KEY.", "#888");
+        } else if (result.status === "disabled") {
+            showMessage("KEY DESATIVADA. CONTATE O SUPORTE.", "#888");
+        } else {
+            showMessage("KEY INVÁLIDA. TENTE NOVAMENTE.", "#888");
+        }
+
+    } catch (error) {
+        showMessage("ERRO DE CONEXÃO. TENTE NOVAMENTE.", "#888");
+    }
+
+    accessButton.disabled = false;
+    keyInput.value = "";
+    keyInput.focus();
+});
+
+// CHUVA CINZA
+const canvas = document.getElementById("rain");
+const ctx = canvas.getContext("2d");
+
+let drops = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    drops = Array.from(
+        { length: Math.floor(canvas.width / 12) },
+        () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            speed: 2 + Math.random() * 4,
+            length: 8 + Math.random() * 15,
+            opacity: 0.12 + Math.random() * 0.3
+        })
+    );
+}
+
+function drawRain() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drops.forEach(drop => {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(180,180,180,${drop.opacity})`;
+        ctx.lineWidth = 1;
+
+        ctx.moveTo(drop.x, drop.y);
+        ctx.lineTo(drop.x - 1, drop.y + drop.length);
+        ctx.stroke();
+
+        drop.y += drop.speed;
+
+        if (drop.y > canvas.height) {
+            drop.y = -drop.length;
+            drop.x = Math.random() * canvas.width;
+        }
+    });
+
+    requestAnimationFrame(drawRain);
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+drawRain();
+</script>
+
+</body>
+</html>
