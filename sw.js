@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chz-priv-v2';
+const CACHE_NAME = 'chz-priv-v3';
 const ASSETS = [
   './',
   'index.html',
